@@ -1,0 +1,131 @@
+{
+  "metadata": {
+    "source": "Curated local snapshot dataset for offline AIM414 demo",
+    "last_updated": "2026-12-01",
+    "currency": "USD"
+  },
+  "flights": [
+    {
+      "id": "FL-CAI-IST-1",
+      "origin": "CAI",
+      "destination": "IST",
+      "airline": "EgyptAir",
+      "departure_date": "2027-02-10",
+      "return_date": "2027-02-14",
+      "price_per_person_usd": 290,
+      "baggage": "1x 23kg checked + 1x 8kg cabin",
+      "refundable": true
+    },
+    {
+      "id": "FL-CAI-IST-2",
+      "origin": "CAI",
+      "destination": "IST",
+      "airline": "Pegasus Airlines",
+      "departure_date": "2027-02-10",
+      "return_date": "2027-02-14",
+      "price_per_person_usd": 210,
+      "baggage": "1x 8kg cabin only (checked bag extra)",
+      "refundable": false
+    },
+    {
+      "id": "FL-CAI-IST-3",
+      "origin": "CAI",
+      "destination": "IST",
+      "airline": "Turkish Airlines",
+      "departure_date": "2027-02-11",
+      "return_date": "2027-02-15",
+      "price_per_person_usd": 310,
+      "baggage": "1x 23kg checked + 1x 8kg cabin",
+      "refundable": true
+    },
+    {
+      "id": "FL-CAI-DXB-1",
+      "origin": "CAI",
+      "destination": "DXB",
+      "airline": "flydubai",
+      "departure_date": "2027-03-05",
+      "return_date": "2027-03-09",
+      "price_per_person_usd": 240,
+      "baggage": "1x 7kg cabin only",
+      "refundable": false
+    },
+    {
+      "id": "FL-CAI-DXB-2",
+      "origin": "CAI",
+      "destination": "DXB",
+      "airline": "EgyptAir",
+      "departure_date": "2027-03-05",
+      "return_date": "2027-03-09",
+      "price_per_person_usd": 320,
+      "baggage": "1x 23kg checked + 1x 8kg cabin",
+      "refundable": true
+    },
+    {
+      "id": "FL-CAI-AMM-1",
+      "origin": "CAI",
+      "destination": "AMM",
+      "airline": "Royal Jordanian",
+      "departure_date": "2027-04-01",
+      "return_date": "2027-04-04",
+      "price_per_person_usd": 265,
+      "baggage": "1x 23kg checked + 1x 7kg cabin",
+      "refundable": true
+    }
+  ],
+  "hotels": [
+    {
+      "id": "HT-IST-1",
+      "city_code": "IST",
+      "name": "Bosphorus Comfort Hotel",
+      "tier": "mid-range",
+      "nightly_rate_usd": 125,
+      "neighborhood": "Taksim",
+      "refundable": true
+    },
+    {
+      "id": "HT-IST-2",
+      "city_code": "IST",
+      "name": "Sultanahmet Budget Inn",
+      "tier": "budget",
+      "nightly_rate_usd": 78,
+      "neighborhood": "Fatih / Sultanahmet",
+      "refundable": true
+    },
+    {
+      "id": "HT-IST-3",
+      "city_code": "IST",
+      "name": "Kadikoy Cozy Suites",
+      "tier": "budget",
+      "nightly_rate_usd": 69,
+      "neighborhood": "Kadikoy",
+      "refundable": false
+    },
+    {
+      "id": "HT-DXB-1",
+      "city_code": "DXB",
+      "name": "Deira Creek Stay",
+      "tier": "budget",
+      "nightly_rate_usd": 85,
+      "neighborhood": "Deira",
+      "refundable": true
+    },
+    {
+      "id": "HT-DXB-2",
+      "city_code": "DXB",
+      "name": "Downtown Marina Hotel",
+      "tier": "mid-range",
+      "nightly_rate_usd": 165,
+      "neighborhood": "Business Bay",
+      "refundable": true
+    },
+    {
+      "id": "HT-AMM-1",
+      "city_code": "AMM",
+      "name": "Rainbow Street Guesthouse",
+      "tier": "budget",
+      "nightly_rate_usd": 72,
+      "neighborhood": "Jabal Amman",
+      "refundable": true
+    }
+  ]
+}

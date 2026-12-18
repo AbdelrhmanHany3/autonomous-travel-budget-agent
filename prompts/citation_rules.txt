@@ -1,0 +1,5 @@
+Citation rules for travel policies:
+- Every visa, baggage, transport pass, tipping, or safety claim from the knowledge base must include its source tag.
+- Use the exact format: [Source: <document_name>, Chunk <id>]
+- Example: Egyptian travelers need an e-Visa or sticker visa depending on age and Schengen status [Source: 01_egypt_to_turkey_visa.md, Chunk 0].
+- If the knowledge base does not contain a rule, say clearly that it was not found in the local documents.

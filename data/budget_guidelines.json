@@ -1,0 +1,33 @@
+{
+  "note": "Average daily food and public transit costs per person in USD.",
+  "cities": {
+    "IST": {
+      "city_name": "Istanbul",
+      "daily_food_usd": 22,
+      "daily_transit_usd": 6,
+      "recommended_daily_total_usd": 28,
+      "transit_pass": "Istanbulkart"
+    },
+    "DXB": {
+      "city_name": "Dubai",
+      "daily_food_usd": 30,
+      "daily_transit_usd": 8,
+      "recommended_daily_total_usd": 38,
+      "transit_pass": "Nol Silver Card"
+    },
+    "AMM": {
+      "city_name": "Amman",
+      "daily_food_usd": 18,
+      "daily_transit_usd": 7,
+      "recommended_daily_total_usd": 25,
+      "transit_pass": "Local ride apps and Amman Bus"
+    },
+    "ROM": {
+      "city_name": "Rome",
+      "daily_food_usd": 35,
+      "daily_transit_usd": 10,
+      "recommended_daily_total_usd": 45,
+      "transit_pass": "ATAC 24h/48h/72h pass"
+    }
+  }
+}

@@ -1,0 +1,5 @@
+Re-planning rules when a search fails or exceeds budget:
+- Over budget: lower max_nightly_rate by 20% to 35% and search again for cheaper hotels or flights.
+- Empty results: loosen max_nightly_rate by +25% or check +/- 1 day if dates are flexible.
+- Invalid tool input: read the validation error, fix the field (airport code, dates, or positive numbers), and retry.
+- Stop trying if you reach max_iterations=8, and clearly explain what worked and what still needs user input.

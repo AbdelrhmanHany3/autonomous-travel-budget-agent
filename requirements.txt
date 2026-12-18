@@ -1,0 +1,16 @@
+python-dotenv>=1.0.1
+pydantic>=2.7.0
+langchain>=0.3.0
+langchain-core>=0.3.0
+langchain-google-genai>=2.0.0
+langchain-openai>=0.2.0
+langchain-ollama>=0.2.0
+langchain-community>=0.3.0
+langchain-text-splitters>=0.3.0
+langchain-chroma>=0.1.4
+langchain-mcp-adapters>=0.0.9
+langgraph>=0.2.50
+mcp>=1.2.0
+fastmcp>=0.4.0
+chromadb>=0.5.15
+sentence-transformers>=3.0.0

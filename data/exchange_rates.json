@@ -1,0 +1,12 @@
+{
+  "base": "USD",
+  "note": "Static snapshot rates for offline reproducibility (1 USD equals X currency).",
+  "rates": {
+    "USD": 1.0,
+    "EUR": 0.92,
+    "EGP": 49.5,
+    "TRY": 34.8,
+    "AED": 3.67,
+    "JOD": 0.71
+  }
+}
