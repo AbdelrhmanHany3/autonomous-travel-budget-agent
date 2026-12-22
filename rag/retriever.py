@@ -12,7 +12,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 CHROMA_DIR = Path(os.getenv("RAG_DB_DIR", str(ROOT_DIR / "rag" / "chroma_db")))
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 TOP_K = 4
-HF_HUB_OFFLINE=1
+
 _vectordb: Optional[Chroma] = None
 
 

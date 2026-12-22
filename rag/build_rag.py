@@ -9,6 +9,7 @@ Design choices documented in the proposal:
 
 import os
 import re
+import shutil
 from pathlib import Path
 from typing import List
 
@@ -59,9 +60,13 @@ def load_and_chunk_documents() -> List[Document]:
 
 
 def build_vector_store() -> Chroma:
-    """Embed chunks locally and save them inside ChromaDB."""
+    """Embed chunks locally and save them inside a fresh ChromaDB directory."""
     chunks = load_and_chunk_documents()
     print(f"Loaded and split {len(chunks)} chunks from {DOCS_DIR}")
+
+    # Remove any previous index to avoid duplicate chunks on re-runs.
+    if CHROMA_DIR.exists():
+        shutil.rmtree(CHROMA_DIR)
 
     embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
     vectordb = Chroma.from_documents(

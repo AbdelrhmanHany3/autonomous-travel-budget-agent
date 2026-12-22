@@ -50,12 +50,11 @@ travel_planner_agent/
    # Linux/macOS:
    source .venv/bin/activate
    ```
-2. Install dependencies (including Streamlit for the web UI):
+2. Install dependencies:
    ```bash
    pip install -r requirements.txt
-   pip install streamlit
    ```
-3. Copy `.env.example` to `.env` and add your API key (e.g. `GOOGLE_API_KEY` with `GEMINI_MODEL=gemini-3.5-flash-lite`, `OPENAI_API_KEY`, or `LLM_PROVIDER=ollama` for local Ollama):
+3. Copy `.env.example` to `.env` and add your API key (e.g. `GOOGLE_API_KEY` with `GEMINI_MODEL=gemini-2.5-flash`, `OPENAI_API_KEY`, or `LLM_PROVIDER=ollama` for local Ollama):
    ```bash
    cp .env.example .env
    ```
@@ -63,7 +62,7 @@ travel_planner_agent/
    ```bash
    python -m rag.build_rag
    ```
-5. Run the unit test suite (checks tools, validation, safety gate, and 12 RAG documents):
+5. Run the unit test suite (checks tools, MCP resource, validation, safety gate, and 12 RAG documents):
    ```bash
    python tests/run_tests.py
    ```
@@ -88,7 +87,7 @@ travel_planner_agent/
   - `search_flights_and_stays` (read-only flight/hotel query with validation)
   - `calculate_trip_budget` (exact cost math, 10% buffer, currency conversion)
   - `save_and_export_itinerary` (safety check: writes only when `confirm=True`)
-- **Exposed Resource**: `travel://budget-guidelines` (read-only daily food and transit averages per city)
+- **Exposed Resource**: `travel://budget-guidelines` (read-only daily food and transit averages per city, loaded by the agent at runtime)
 
 ## RAG Choices & Justification
 

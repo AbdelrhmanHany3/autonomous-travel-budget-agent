@@ -9,6 +9,7 @@ sys.path.insert(0, str(ROOT_DIR))
 
 from mcp_server.server import (
     calculate_trip_budget,
+    get_budget_guidelines,
     save_and_export_itinerary,
     search_flights_and_stays,
 )
@@ -16,6 +17,10 @@ from rag.build_rag import load_and_chunk_documents
 
 
 def test_1_normal_trip_search_and_budget() -> None:
+    guidelines = json.loads(get_budget_guidelines())
+    ist_daily = guidelines["cities"]["IST"]["recommended_daily_total_usd"]
+    assert ist_daily == 28, f"Expected IST daily guideline 28 USD, got {ist_daily}"
+
     raw = search_flights_and_stays("CAI", "IST", "2027-02-10", "2027-02-14", travelers=2, max_nightly_rate=150)
     data = json.loads(raw)
     assert len(data["flights"]) >= 2, "Expected CAI->IST flights"
@@ -26,7 +31,7 @@ def test_1_normal_trip_search_and_budget() -> None:
             flight_total=420,
             hotel_total=312,
             trip_days=4,
-            daily_food_transit_per_person=28,
+            daily_food_transit_per_person=ist_daily,
             travelers=2,
             budget_cap=1200,
             currency="USD",
@@ -34,7 +39,7 @@ def test_1_normal_trip_search_and_budget() -> None:
     )
     assert budget["within_budget"] is True
     assert budget["grand_total"] == round((420 + 312 + 224) * 1.10, 2)
-    print("PASS - Test 1: Normal multi-tool trip planning and exact budget calculation")
+    print("PASS - Test 1: Normal multi-tool trip planning, MCP resource, and exact budget calculation")
 
 
 def test_2_over_budget_detection() -> None:

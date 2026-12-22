@@ -115,7 +115,12 @@ def calculate_trip_budget(
     budget_cap: float,
     currency: str = "USD",
 ) -> str:
-    """Compute exact trip cost including a 10% safety buffer and currency conversion."""
+    """Compute exact trip cost including a 10% safety buffer and currency conversion.
+
+    All cost inputs (flight_total, hotel_total, daily_food_transit_per_person, budget_cap)
+    must be provided in USD. The `currency` parameter converts the returned breakdown
+    into the requested display currency (USD, EUR, EGP, TRY, AED, or JOD).
+    """
     if flight_total < 0 or hotel_total < 0 or daily_food_transit_per_person < 0:
         raise ValueError("Cost values cannot be negative.")
     if trip_days < 1 or travelers < 1:

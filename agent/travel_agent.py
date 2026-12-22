@@ -1,12 +1,13 @@
 """Simple, readable LangChain agent connected to FastMCP and local RAG."""
 
 import asyncio
+import inspect
 import logging
 import os
 import sys
 import warnings
 from pathlib import Path
-from typing import Any, List
+from typing import Any, List, Tuple
 
 from dotenv import load_dotenv
 
@@ -19,7 +20,7 @@ logging.getLogger("langchain_google_genai").setLevel(logging.ERROR)
 logging.getLogger("httpx").setLevel(logging.WARNING)
 logging.getLogger("huggingface_hub").setLevel(logging.ERROR)
 
-from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.messages import HumanMessage
 from langchain_mcp_adapters.client import MultiServerMCPClient
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.prebuilt import create_react_agent
@@ -31,19 +32,52 @@ load_dotenv()
 ROOT_DIR = Path(__file__).resolve().parent.parent
 PROMPTS_DIR = ROOT_DIR / "prompts"
 MAX_ITERATIONS = 8
+BUDGET_RESOURCE_URI = "travel://budget-guidelines"
 
-# Keep memory at module level so follow-up turns share conversation state.
+# Keep memory at module level so follow-up CLI turns share conversation state.
 _MEMORY = InMemorySaver()
 
 
-def load_system_prompt() -> str:
-    """Read external prompt files so instructions are never hard-coded in Python."""
+def get_mcp_server_config() -> dict:
+    """Return the stdio FastMCP server configuration."""
+    return {
+        "travel": {
+            "command": sys.executable,
+            "args": ["-m", "mcp_server.server"],
+            "transport": "stdio",
+        }
+    }
+
+
+def load_system_prompt(budget_guidelines_text: str = "") -> str:
+    """Read external prompt files and attach the MCP budget-guidelines resource."""
     parts = [
         (PROMPTS_DIR / "system_prompt.txt").read_text(encoding="utf-8"),
         (PROMPTS_DIR / "replan_prompt.txt").read_text(encoding="utf-8"),
         (PROMPTS_DIR / "citation_rules.txt").read_text(encoding="utf-8"),
     ]
+    if budget_guidelines_text.strip():
+        parts.append(
+            f"MCP Resource ({BUDGET_RESOURCE_URI}) - Daily food & transit guidelines (USD):\n"
+            f"{budget_guidelines_text.strip()}"
+        )
     return "\n\n".join(parts)
+
+
+async def load_mcp_budget_guidelines(client: MultiServerMCPClient) -> str:
+    """Fetch the read-only travel://budget-guidelines resource from the MCP server."""
+    try:
+        blobs = await client.get_resources("travel", uris=[BUDGET_RESOURCE_URI])
+        texts: List[str] = []
+        for blob in blobs:
+            if hasattr(blob, "as_string"):
+                texts.append(blob.as_string())
+            elif hasattr(blob, "data"):
+                data = blob.data
+                texts.append(data.decode("utf-8") if isinstance(data, bytes) else str(data))
+        return "\n".join(texts).strip()
+    except Exception:
+        return ""
 
 
 def get_llm():
@@ -53,7 +87,7 @@ def get_llm():
     if provider == "gemini":
         from langchain_google_genai import ChatGoogleGenerativeAI
         return ChatGoogleGenerativeAI(
-            model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
+            model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
         )
     if provider == "openai":
         from langchain_openai import ChatOpenAI
@@ -70,8 +104,23 @@ def get_llm():
     raise ValueError(f"Unsupported LLM_PROVIDER: {provider}")
 
 
+def _build_react_agent(llm: Any, tools: List[Any], system_prompt: str, checkpointer: Any):
+    """Create a LangGraph ReAct agent with system prompt applied once per state."""
+    params = inspect.signature(create_react_agent).parameters
+    kwargs: dict = {
+        "model": llm,
+        "tools": tools,
+        "checkpointer": checkpointer,
+    }
+    if "prompt" in params:
+        kwargs["prompt"] = system_prompt
+    elif "state_modifier" in params:
+        kwargs["state_modifier"] = system_prompt
+    return create_react_agent(**kwargs)
+
+
 def _extract_text(content: Any) -> str:
-    """Convert Gemini content blocks into clean plain text for the terminal."""
+    """Convert Gemini content blocks into clean plain text."""
     if isinstance(content, list):
         parts = [
             item["text"]
@@ -103,47 +152,60 @@ async def _ainvoke_with_retry(agent: Any, messages: List[Any], config: dict) -> 
     raise RuntimeError(f"Model failed after retries: {last_error}")
 
 
-async def run_agent_turn(user_query: str, thread_id: str = "demo-session") -> str:
-    """Connect to the FastMCP server over stdio and run one autonomous agent turn."""
-    print("\n" + "=" * 60)
-    print(f"[1/7 Goal] {user_query}")
+def _latest_turn_messages(all_messages: List[Any]) -> List[Any]:
+    """Slice only the messages generated after the latest user input."""
+    human_indices = [i for i, m in enumerate(all_messages) if m.type == "human"]
+    if not human_indices:
+        return all_messages
+    return all_messages[human_indices[-1] + 1 :]
 
-    mcp_server_config = {
-        "travel": {
-            "command": sys.executable,
-            "args": ["-m", "mcp_server.server"],
-            "transport": "stdio",
-        }
-    }
 
-    client = MultiServerMCPClient(mcp_server_config)
+async def execute_agent_turn(
+    user_query: str,
+    thread_id: str = "demo-session",
+    checkpointer: Any = None,
+) -> Tuple[str, List[Any], int]:
+    """Connect to FastMCP over stdio, run one turn, and return (reply, new_messages, tool_count)."""
+    client = MultiServerMCPClient(get_mcp_server_config())
     mcp_tools = await client.get_tools()
+    budget_guidelines = await load_mcp_budget_guidelines(client)
     all_tools = mcp_tools + [search_travel_knowledge_base]
 
     llm = get_llm()
-    system_prompt = load_system_prompt()
+    system_prompt = load_system_prompt(budget_guidelines)
+    memory = checkpointer if checkpointer is not None else _MEMORY
 
-    agent = create_react_agent(
-        model=llm,
+    agent = _build_react_agent(
+        llm=llm,
         tools=all_tools,
-        checkpointer=_MEMORY,
+        system_prompt=system_prompt,
+        checkpointer=memory,
     )
 
-    messages = [
-        SystemMessage(content=system_prompt),
-        HumanMessage(content=user_query),
-    ]
     config = {
         "configurable": {"thread_id": thread_id},
         "recursion_limit": MAX_ITERATIONS * 2,
     }
+    result = await _ainvoke_with_retry(agent, [HumanMessage(content=user_query)], config)
+    new_msgs = _latest_turn_messages(result["messages"])
+    reply = _extract_text(result["messages"][-1].content)
+    return reply, new_msgs, len(all_tools)
 
-    print(f"[2/7 Plan] Running agent ({len(all_tools)} tools, max_iterations={MAX_ITERATIONS})")
-    result = await _ainvoke_with_retry(agent, messages, config)
 
-    # Print only the new messages generated in this turn (clean lifecycle trace).
-    print("[3-5/7 Actions & Observations]")
-    for msg in result["messages"]:
+async def run_agent_turn(user_query: str, thread_id: str = "demo-session") -> str:
+    """Run one autonomous agent turn and print the 7-stage lifecycle trace in the CLI."""
+    print("\n" + "=" * 60)
+    print(f"[1/7 Goal] {user_query}")
+    print(f"[2/7 Plan] Connecting to FastMCP & RAG (max_iterations={MAX_ITERATIONS})")
+
+    reply, new_msgs, tool_count = await execute_agent_turn(
+        user_query=user_query,
+        thread_id=thread_id,
+        checkpointer=_MEMORY,
+    )
+
+    print(f"[3-5/7 Actions & Observations] ({tool_count} tools available)")
+    for msg in new_msgs:
         if getattr(msg, "tool_calls", None):
             for call in msg.tool_calls:
                 print(f"  -> Tool: {call['name']}")
@@ -154,4 +216,4 @@ async def run_agent_turn(user_query: str, thread_id: str = "demo-session") -> st
     print("[7/7 Done] Response ready")
     print("=" * 60 + "\n")
 
-    return _extract_text(result["messages"][-1].content)
+    return reply
